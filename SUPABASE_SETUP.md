@@ -41,3 +41,9 @@ where email = 'your-email@example.com';
 ```
 
 The baseline creates the private `lexora-documents` Storage bucket. Configure GitHub backup secrets and complete a restore rehearsal as described in `BACKUP_SETUP.md` before relying on backups.
+advisory request should show on legal parteners account 
+should show request made  to them by the managing partner 
+also 
+and tehy should also be able to send request to the managing partner but tehirs should not be assign 
+it should be send
+assign should only be on the managing partnrs accouont

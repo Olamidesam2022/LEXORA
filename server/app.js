@@ -3,6 +3,9 @@ import express from "express";
 import { createClient } from "@supabase/supabase-js";
 
 const app = express();
+// Set TRUST_PROXY to the number of trusted proxy hops (or a trusted proxy subnet)
+// in deployments behind a reverse proxy. Leave unset for direct connections.
+if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY);
 app.use(express.json({ limit: "60mb" }));
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
@@ -44,6 +47,23 @@ function requireRoles(...roles) {
 
 app.get("/api/health", (_req, res) => res.json({ name: "LEXORA API", status: "ok" }));
 app.use("/api", authenticate);
+
+app.post("/api/audit-logs", async (req, res) => {
+  const { action, target_id, resource, details } = req.body || {};
+  if (typeof action !== "string" || !action.trim() || typeof resource !== "string" || !resource.trim() || typeof details !== "string" || !details.trim()) {
+    return jsonError(res, 400, "action, resource, and details are required");
+  }
+  const { data, error } = await req.db.from("audit_logs").insert({
+    action: action.trim(),
+    performed_by: req.profile.id,
+    target_id: target_id || null,
+    resource: resource.trim(),
+    details: details.trim(),
+    ip_address: req.ip || null,
+  }).select("id").single();
+  if (error) return jsonError(res, 400, error.message);
+  return res.status(201).json({ id: data.id });
+});
 
 app.get("/api/dashboard/summary", async (req, res) => {
   const now = new Date();

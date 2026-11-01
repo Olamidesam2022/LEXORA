@@ -11,6 +11,7 @@ interface AuditLogRow {
   target_id: string | null;
   resource: string | null;
   details: string | null;
+  ip_address: string | null;
   created_at: string;
 }
 
@@ -22,7 +23,7 @@ const toAuditLog = (row: AuditLogRow): AuditLog => ({
   resource: row.resource || "System",
   resourceId: row.target_id || "n/a",
   timestamp: new Date(row.created_at),
-  ipAddress: "Supabase",
+  ipAddress: row.ip_address || "Unavailable",
   details: row.details || row.action,
 });
 
@@ -39,7 +40,7 @@ export function useAuditLogs() {
 
     const { data, error } = await supabase
       .from("audit_logs")
-      .select("id,action,performed_by,target_id,resource,details,created_at")
+      .select("id,action,performed_by,target_id,resource,details,ip_address,created_at")
       .order("created_at", { ascending: false });
 
     if (error) throw error;

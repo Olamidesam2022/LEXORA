@@ -23,9 +23,9 @@ export function BillingPage() {
     const headers = new Headers(init.headers);
     headers.set("Content-Type", "application/json");
     const response = await apiFetch(path, { ...init, headers });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || "Request failed");
-    return body;
+    const body = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(body?.error || `Request failed (${response.status})`);
+    return body || {};
   };
 
   const refresh = async () => {
