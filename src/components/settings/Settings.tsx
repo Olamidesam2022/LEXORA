@@ -38,25 +38,31 @@ export function Settings({ currentUser }: SettingsProps) {
         : "Legal Officer";
 
   useEffect(() => {
+    let active = true;
     try {
       const saved = localStorage.getItem(storageKey);
-      if (!saved) return;
-      const parsed = JSON.parse(saved) as {
-        emailNotifications?: boolean;
-        pushNotifications?: boolean;
-        hearingReminders?: boolean;
-        deadlineAlerts?: boolean;
-      };
-      setEmailNotifications(parsed.emailNotifications ?? true);
-      setPushNotifications(parsed.pushNotifications ?? true);
-      setHearingReminders(parsed.hearingReminders ?? true);
-      setDeadlineAlerts(parsed.deadlineAlerts ?? true);
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          emailNotifications?: boolean;
+          pushNotifications?: boolean;
+          hearingReminders?: boolean;
+          deadlineAlerts?: boolean;
+        };
+        setHearingReminders(parsed.hearingReminders ?? true);
+        setDeadlineAlerts(parsed.deadlineAlerts ?? true);
+      }
     } catch {
       localStorage.removeItem(storageKey);
     }
-  }, [storageKey]);
+    void supabase.from("notification_preferences").select("email_enabled,in_app_enabled").eq("user_id", currentUser.id).maybeSingle().then(({ data }) => {
+      if (!active || !data) return;
+      setEmailNotifications(data.email_enabled);
+      setPushNotifications(data.in_app_enabled);
+    });
+    return () => { active = false; };
+  }, [storageKey, currentUser.id]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     try {
       localStorage.setItem(
         storageKey,
@@ -67,6 +73,8 @@ export function Settings({ currentUser }: SettingsProps) {
           deadlineAlerts,
         }),
       );
+      const { error } = await supabase.from("notification_preferences").upsert({ user_id: currentUser.id, email_enabled: emailNotifications, in_app_enabled: pushNotifications, updated_at: new Date().toISOString() });
+      if (error) throw error;
       setSaveStatus("saved");
       toast.success("Settings saved successfully");
       window.setTimeout(() => setSaveStatus("idle"), 2500);
@@ -78,7 +86,7 @@ export function Settings({ currentUser }: SettingsProps) {
     }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     setEmailNotifications(true);
     setPushNotifications(true);
     setHearingReminders(true);
@@ -92,6 +100,8 @@ export function Settings({ currentUser }: SettingsProps) {
         deadlineAlerts: true,
       }),
     );
+    const { error } = await supabase.from("notification_preferences").upsert({ user_id: currentUser.id, email_enabled: true, in_app_enabled: true, updated_at: new Date().toISOString() });
+    if (error) return toast.error("Could not reset notification preferences", { description: error.message });
     setSaveStatus("saved");
     toast.info("Settings reset to defaults");
     window.setTimeout(() => setSaveStatus("idle"), 2500);
@@ -315,7 +325,6 @@ export function Settings({ currentUser }: SettingsProps) {
               <div>
                 <p className="font-medium text-foreground">Deadline Alerts</p>
                 <p className="text-sm text-muted-foreground">
-                  Advisory deadline warnings
                 </p>
               </div>
               <button

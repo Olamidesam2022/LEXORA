@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { apiFetch } from "@/lib/api-fetch";
+import { readApiResponse } from "@/lib/read-api-response";
 
 type Choice = { id: string; display_name?: string; title?: string };
 type FeeNote = { id: string; client_id: string; matter_id: string; reference: string; description: string; amount: number; currency: string; issued_at: string; status: string; clients?: { display_name: string } | null; matters?: { title: string } | null };
@@ -23,9 +24,7 @@ export function BillingPage() {
     const headers = new Headers(init.headers);
     headers.set("Content-Type", "application/json");
     const response = await apiFetch(path, { ...init, headers });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.error || `Request failed (${response.status})`);
-    return body || {};
+    return readApiResponse(response);
   };
 
   const refresh = async () => {

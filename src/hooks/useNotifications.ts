@@ -10,6 +10,9 @@ export interface AppNotification {
   id: string;
   type: "urgent" | "info" | "warning";
   message: string;
+  event_type?: string | null;
+  matter_id?: string | null;
+  link?: string | null;
   user_id: string;
   read: boolean;
   created_at: string;
@@ -38,7 +41,7 @@ export function useNotifications() {
 
     const { data, error } = await supabase
       .from("notifications")
-      .select("id,type,message,user_id,read,created_at")
+      .select("id,type,message,user_id,read,created_at,event_type,matter_id,link")
       .eq("read", false)
       .order("created_at", { ascending: false });
 

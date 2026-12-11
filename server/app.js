@@ -46,6 +46,51 @@ function requireRoles(...roles) {
 }
 
 app.get("/api/health", (_req, res) => res.json({ name: "LEXORA API", status: "ok" }));
+app.all("/api/notifications/process", async (req, res) => {
+  if (req.method !== "GET" && req.method !== "POST") return jsonError(res, 405, "Method not allowed");
+  const secret = process.env.CRON_SECRET || process.env.NOTIFICATION_WORKER_SECRET;
+  const supplied = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
+  if (!secret || supplied.length !== secret.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(secret))) return jsonError(res, 401, "Worker authorization required");
+  if (!supabaseAdmin) return jsonError(res, 500, "Service role credentials are required for notification delivery");
+  const { error: dueError } = await supabaseAdmin.rpc("queue_due_work_notifications");
+  if (dueError) return jsonError(res, 500, dueError.message);
+  const { data: batch, error } = await supabaseAdmin.from("notification_queue").select("id,user_id,event_type,matter_id,payload,attempts").is("processed_at", null).lte("available_at", new Date().toISOString()).order("created_at").limit(50);
+  if (error) return jsonError(res, 500, error.message);
+  let sent = 0;
+  for (const item of batch || []) {
+    try {
+      const [{ data: profile }, { data: preferences }] = await Promise.all([
+        supabaseAdmin.from("profiles").select("email").eq("id", item.user_id).maybeSingle(),
+        supabaseAdmin.from("notification_preferences").select("email_enabled,in_app_enabled,event_preferences").eq("user_id", item.user_id).maybeSingle(),
+      ]);
+      const settings = preferences || { email_enabled: true, in_app_enabled: true, event_preferences: {} };
+      if (settings.event_preferences?.[item.event_type] === false) {
+        await supabaseAdmin.from("notification_queue").update({ processed_at: new Date().toISOString() }).eq("id", item.id);
+        continue;
+      }
+      const caseReference = `CASE-${String(item.matter_id).slice(0, 8).toUpperCase()}`;
+      const link = `${process.env.APP_URL || "https://lexora.vercel.app"}/app/matters?case=${item.matter_id}`;
+      if (settings.in_app_enabled) {
+        const { error: notifyError } = await supabaseAdmin.from("notifications").upsert({ queue_id: item.id, user_id: item.user_id, type: item.event_type.includes("overdue") ? "urgent" : "info", message: `${item.event_type} · ${caseReference}`, event_type: item.event_type, matter_id: item.matter_id, link }, { onConflict: "queue_id", ignoreDuplicates: true });
+        if (notifyError) throw notifyError;
+      }
+      if (settings.email_enabled) {
+        if (!process.env.RESEND_API_KEY || !profile?.email) throw new Error("Email delivery is not configured for this account");
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: process.env.NOTIFICATION_FROM_EMAIL || "LEXORA <notifications@lexora.app>", to: [profile.email], subject: `LEXORA notification: ${item.event_type}`, text: `${item.event_type}\n${caseReference}\n${link}` }),
+        });
+        if (!response.ok) throw new Error(`Email provider returned ${response.status}`);
+      }
+      await supabaseAdmin.from("notification_queue").update({ processed_at: new Date().toISOString(), last_error: null }).eq("id", item.id);
+      sent += 1;
+    } catch (deliveryError) {
+      const attempts = item.attempts + 1;
+      await supabaseAdmin.from("notification_queue").update({ attempts, available_at: new Date(Date.now() + Math.min(3600000, 30000 * (2 ** attempts))).toISOString(), last_error: String(deliveryError.message || deliveryError).slice(0, 500) }).eq("id", item.id);
+    }
+  }
+  return res.json({ processed: sent, queued: batch?.length || 0 });
+});
 app.use("/api", authenticate);
 
 app.post("/api/audit-logs", async (req, res) => {

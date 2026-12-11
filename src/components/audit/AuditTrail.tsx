@@ -40,7 +40,6 @@ const actionColors: Record<string, string> = {
 const resourceIcons: Record<string, React.ElementType> = {
   Case: Scale,
   Document: FileText,
-  Advisory: FileText,
   User: Users,
 };
 

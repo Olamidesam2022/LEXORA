@@ -14,6 +14,7 @@ import { User } from "@/types/legal";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useNavigate } from "react-router-dom";
 
 export interface HeaderSearchResult {
   id: string;
@@ -48,6 +49,7 @@ export function Header({
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
@@ -259,6 +261,10 @@ export function Header({
                             }
 
                             markAsRead(notification.id).catch(console.error);
+                            if (notification.link) {
+                              setShowNotifications(false);
+                              navigate(notification.link);
+                            }
                           }}
                           className={cn(
                             "flex gap-3 p-3 cursor-pointer transition-colors hover:bg-muted/50 border-b border-border last:border-0",

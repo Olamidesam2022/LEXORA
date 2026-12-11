@@ -14,7 +14,6 @@ export type LitigationStatus =
   | "Urgent"
   | "Archived";
 
-export type AdvisoryStatus = "Pending" | "In Progress" | "Completed" | "Urgent";
 export type PracticeArea = "corporate_commercial" | "ma" | "tech_ip" | "contracts" | "regulatory_compliance" | "corporate_secretarial" | "adr" | "litigation" | "needs_review";
 export type MatterStatus = "open" | "closed";
 
@@ -72,20 +71,6 @@ export interface Matter {
   assignedUserIds?: string[];
   canEdit?: boolean;
   canDelete?: boolean;
-}
-
-export interface AdvisoryRequest {
-  id: string;
-  requestNumber: string;
-  title: string;
-  requestedBy: string;
-  department: string;
-  dateReceived: Date;
-  dueDate: Date;
-  status: AdvisoryStatus;
-  assignedTo: string;
-  priority: "Low" | "Medium" | "High" | "Critical";
-  description: string;
 }
 
 export interface LegalDocument {

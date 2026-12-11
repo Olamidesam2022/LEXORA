@@ -2,7 +2,6 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   Matter,
-  AdvisoryRequest,
   LegalDocument,
   User as LegacyUser,
 } from "@/types/legal";
@@ -10,7 +9,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useViewAs } from "@/contexts/ViewAsContext";
 import { useMatters } from "@/hooks/useMatters";
 import { useProfiles } from "@/hooks/useProfiles";
-import { useAdvisoryRequests } from "@/hooks/useAdvisoryRequests";
 import { useAuditLogs } from "@/hooks/useAuditLogs";
 import { useDocuments } from "@/hooks/useDocuments";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +16,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Header, HeaderSearchResult } from "@/components/layout/Header";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { LitigationRegistry } from "@/components/litigation/LitigationRegistry";
-import { AdvisoryWorkflow } from "@/components/advisory/AdvisoryWorkflow";
+import { DirectivesPage } from "@/components/directives/DirectivesPage";
 import { DocumentVault } from "@/components/documents/DocumentVault";
 import { AuditTrail } from "@/components/audit/AuditTrail";
 import { UserManagement } from "@/components/users/UserManagement";
@@ -29,11 +27,9 @@ import { RecordsView } from "@/components/records/RecordsView";
 import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 import ProgressPage from "@/pages/ProgressPage";
 import { AddMatterDialog } from "@/components/dialogs/AddMatterDialog";
-import { AddAdvisoryDialog } from "@/components/dialogs/AddAdvisoryDialog";
 import { UploadDocumentDialog } from "@/components/dialogs/UploadDocumentDialog";
 import { AddUserDialog } from "@/components/dialogs/AddUserDialog";
 import { ViewMatterDialog } from "@/components/dialogs/ViewMatterDialog";
-import { ViewAdvisoryDialog } from "@/components/dialogs/ViewAdvisoryDialog";
 import { ViewDocumentDialog } from "@/components/dialogs/ViewDocumentDialog";
 import { EditUserDialog } from "@/components/dialogs/EditUserDialog";
 import {
@@ -60,7 +56,7 @@ const viewTitles: Record<string, string> = {
   clients: "Clients",
   billing: "Billing",
   litigation: "Matters",
-  advisory: "Advisory Workflow",
+  directives: "Directives",
   documents: "Document Vault",
   calendar: "Court Calendar",
   progress: "Progress",
@@ -86,7 +82,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { openModal } = useMatterProgressModal();
   const getViewFromPath = (pathname: string) => {
-    if (pathname.startsWith("/app/advisory")) return "advisory";
     if (pathname.startsWith("/app/clients")) return "clients";
     if (pathname.startsWith("/app/billing")) return "billing";
     if (pathname.startsWith("/app/documents")) return "documents";
@@ -94,6 +89,7 @@ const Index = () => {
     if (pathname.startsWith("/app/progress")) return "progress";
     if (pathname.startsWith("/app/records")) return "records";
     if (pathname.startsWith("/app/archive")) return "archive";
+    if (pathname.startsWith("/app/directives")) return "directives";
     if (pathname.startsWith("/app/matters")) return "litigation";
     if (pathname.startsWith("/app/audit")) return "audit";
     if (pathname.startsWith("/app/users")) {
@@ -113,12 +109,6 @@ const Index = () => {
   const [isPageLoading, setIsPageLoading] = useState(false);
   const mainContentRef = useRef<HTMLDivElement>(null);
   const { matters, metrics, createMatter, updateMatter, deleteMatter, closeMatter } = useMatters();
-  const {
-    advisoryRequests,
-    createAdvisoryRequest,
-    updateAdvisoryRequest,
-    deleteAdvisoryRequest,
-  } = useAdvisoryRequests();
   const { documents, createDocument, downloadDocument, deleteDocument } = useDocuments();
   const { auditLogs } = useAuditLogs();
   const { users: dbUsers, fetchUsers, updateUser, deleteUser } = useProfiles();
@@ -134,20 +124,16 @@ const Index = () => {
     return () => { active = false; };
   }, [user?.id, addMatterOpen]);
 
-  const [addAdvisoryOpen, setAddAdvisoryOpen] = useState(false);
   const [uploadDocumentOpen, setUploadDocumentOpen] = useState(false);
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [editUserOpen, setEditUserOpen] = useState(false);
   const [viewCaseOpen, setViewCaseOpen] = useState(false);
-  const [viewAdvisoryOpen, setViewAdvisoryOpen] = useState(false);
   const [viewDocumentOpen, setViewDocumentOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
   const [selectedMatter, setSelectedMatter] = useState<Matter | null>(null);
-  const [selectedAdvisory, setSelectedAdvisory] =
-    useState<AdvisoryRequest | null>(null);
   const [selectedDocument, setSelectedDocument] =
     useState<LegalDocument | null>(null);
   const [selectedUserForEdit, setSelectedUserForEdit] =
@@ -162,6 +148,16 @@ const Index = () => {
   useEffect(() => {
     setActiveView(getViewFromPath(location.pathname));
   }, [location.pathname]);
+
+  useEffect(() => {
+    const targetCase = new URLSearchParams(location.search).get("case");
+    if (!targetCase) return;
+    const matter = matters.find((item) => item.id === targetCase);
+    if (matter) {
+      setSelectedMatter(matter);
+      setViewCaseOpen(true);
+    }
+  }, [location.search, matters]);
 
   useEffect(() => {
     setIsPageLoading(true);
@@ -231,7 +227,7 @@ const Index = () => {
       clients: "/app/clients",
       billing: "/app/billing",
       litigation: "/app/matters",
-      advisory: "/app/advisory",
+      directives: "/app/directives",
       documents: "/app/documents",
       calendar: "/app/calendar",
       progress: "/app/progress",
@@ -293,57 +289,6 @@ const Index = () => {
           toast.success("Matter closed");
         } catch (error) {
           toast.error("Failed to close matter", { description: error.message || "Please try again." });
-        }
-      },
-    });
-  };
-
-  const handleViewAdvisory = (request: AdvisoryRequest) => {
-    setSelectedAdvisory(request);
-    setViewAdvisoryOpen(true);
-  };
-
-  const handleAddAdvisory = () => {
-    if (isViewingAs) {
-      toast.info("View-as mode is read-only.");
-      return;
-    }
-
-    setSelectedAdvisory(null);
-    setAddAdvisoryOpen(true);
-  };
-
-  const handleEditAdvisory = (request: AdvisoryRequest) => {
-    if (isViewingAs) {
-      toast.info("View-as mode is read-only.");
-      return;
-    }
-
-    setSelectedAdvisory(request);
-    setViewAdvisoryOpen(false);
-    setAddAdvisoryOpen(true);
-  };
-
-  const handleDeleteAdvisory = async (request: AdvisoryRequest) => {
-    if (isViewingAs) {
-      toast.info("View-as mode is read-only.");
-      return;
-    }
-
-    setConfirmDialog({
-      title: "Delete advisory request?",
-      description: `This will permanently delete "${request.title}". This action cannot be undone.`,
-      actionLabel: "Delete request",
-      onConfirm: async () => {
-        try {
-          await deleteAdvisoryRequest(request);
-          setViewAdvisoryOpen(false);
-          setSelectedAdvisory(null);
-          toast.success("Advisory request deleted");
-        } catch (error) {
-          toast.error("Failed to delete advisory request", {
-            description: error.message || "Please try again.",
-          });
         }
       },
     });
@@ -482,11 +427,9 @@ const Index = () => {
     try {
       await startViewingAs(legacyUser);
       setAddMatterOpen(false);
-      setAddAdvisoryOpen(false);
       setUploadDocumentOpen(false);
       setEditUserOpen(false);
       setSelectedMatter(null);
-      setSelectedAdvisory(null);
       setSelectedDocument(null);
       handleViewChange("dashboard");
       toast.success(`Viewing as ${legacyUser.name}`);
@@ -667,16 +610,18 @@ const Index = () => {
             onCloseMatter={!isViewingAs && (role === "operations_manager" || role === "managing_partner") ? handleCloseMatter : undefined}
           />
         );
-      case "advisory":
-        return (
-          <AdvisoryWorkflow
-            requests={advisoryRequests}
-            onAddRequest={isViewingAs ? undefined : handleAddAdvisory}
-            onViewRequest={handleViewAdvisory}
-            onEditRequest={isViewingAs ? undefined : handleEditAdvisory}
-            onDeleteRequest={isViewingAs ? undefined : handleDeleteAdvisory}
-          />
-        );
+      case "directives":
+        return <DirectivesPage
+          matters={displayMatters}
+          readOnly={isViewingAs}
+          onOpenCase={(matterId) => {
+            const matter = displayMatters.find((item) => item.id === matterId);
+            if (matter) {
+              setSelectedMatter(matter);
+              setViewCaseOpen(true);
+            }
+          }}
+        />;
       case "documents":
         return (
           <DocumentVault
@@ -853,16 +798,6 @@ const Index = () => {
           selectedMatter ? updateMatter(selectedMatter.id, input) : createMatter(input)
         }
       />
-      <AddAdvisoryDialog
-        open={addAdvisoryOpen}
-        onOpenChange={(open) => {
-          setAddAdvisoryOpen(open);
-          if (!open) setSelectedAdvisory(null);
-        }}
-        request={selectedAdvisory}
-        onCreateRequest={createAdvisoryRequest}
-        onUpdateRequest={updateAdvisoryRequest}
-      />
       <UploadDocumentDialog
         open={uploadDocumentOpen}
         onOpenChange={setUploadDocumentOpen}
@@ -887,13 +822,6 @@ const Index = () => {
         open={viewCaseOpen}
         onOpenChange={setViewCaseOpen}
         matterItem={selectedMatter}
-      />
-      <ViewAdvisoryDialog
-        open={viewAdvisoryOpen}
-        onOpenChange={setViewAdvisoryOpen}
-        request={selectedAdvisory}
-        onEdit={handleEditAdvisory}
-        onDelete={handleDeleteAdvisory}
       />
       <ViewDocumentDialog
         open={viewDocumentOpen}

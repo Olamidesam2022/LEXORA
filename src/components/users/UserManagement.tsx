@@ -222,7 +222,6 @@ export function UserManagement({
             <h4 className="mb-2 font-medium text-foreground">Staff</h4>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>• Matter management</li>
-              <li>• Advisory workflow</li>
               <li>• Document access</li>
               <li>• No admin functions</li>
             </ul>

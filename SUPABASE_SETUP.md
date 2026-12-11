@@ -41,9 +41,9 @@ where email = 'your-email@example.com';
 ```
 
 The baseline creates the private `lexora-documents` Storage bucket. Configure GitHub backup secrets and complete a restore rehearsal as described in `BACKUP_SETUP.md` before relying on backups.
-advisory request should show on legal parteners account 
-should show request made  to them by the managing partner 
-also 
-and tehy should also be able to send request to the managing partner but tehirs should not be assign 
-it should be send
-assign should only be on the managing partnrs accouont
+
+# Case collaboration and notification setup
+
+Apply migrations in timestamp order. The case collaboration migration first copies the advisory table into the RLS protected `advisory_requests_legacy_backup`, then moves requests with a unique matching case title into read-only case comments. Requests without an unambiguous matching case remain preserved in the backup table for manual reconciliation. The final migration drops the advisory table.
+
+Set these deployment environment variables for the notification worker: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, and `APP_URL`. Vercel calls the notification queue worker every five minutes. Emails contain only the event name, generated case reference, and case link.

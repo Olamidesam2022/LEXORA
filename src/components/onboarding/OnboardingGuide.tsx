@@ -36,8 +36,7 @@ type GuideStep = {
 const baseSteps: GuideStep[] = [
   {
     title: "Start from the dashboard",
-    description:
-      "Use the dashboard to see active matters, upcoming court dates, recent activity, and risk signals before moving into detailed work.",
+    description: "Use the dashboard to see active matters, upcoming court dates, recent activity, and risk signals before moving into detailed work.",
     icon: LayoutDashboard,
     bullets: [
       "Check active matters and deadlines first.",
@@ -49,12 +48,10 @@ const baseSteps: GuideStep[] = [
   },
   {
     title: "Register legal work",
-    description:
-      "Create litigation matters and advisory requests with the information your legal team needs to track ownership, status, and next action.",
+    description: "Open and coordinate matters with the details your team needs to act.",
     icon: FolderPlus,
     bullets: [
       "Add suit numbers, parties, court details, and counsel.",
-      "Create advisory requests with departments and due dates.",
       "Update status as work moves from pending to completed.",
     ],
     actionLabel: "Open matters",

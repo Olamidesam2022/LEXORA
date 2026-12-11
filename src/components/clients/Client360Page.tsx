@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatPracticeArea } from "@/types/legal";
 import { apiFetch } from "@/lib/api-fetch";
+import { readApiResponse } from "@/lib/read-api-response";
 
 type ClientRow = { id: string; display_name: string; legal_name?: string | null; email?: string | null; phone?: string | null; address?: string | null; notes?: string | null; client_type: string; assigned_to?: string | null; created_at?: string };
 type ClientRecord = {
@@ -52,9 +53,7 @@ export function Client360Page({ initialClientId }: { initialClientId?: string | 
 
   async function api(path: string) {
     const response = await apiFetch(path);
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Request failed");
-    return payload;
+    return readApiResponse(response);
   }
 
   useEffect(() => {
@@ -96,8 +95,7 @@ export function Client360Page({ initialClientId }: { initialClientId?: string | 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ assigned_to: assignedTo }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Could not assign this client");
+      const payload = await readApiResponse<{ client: ClientRow }>(response);
       setRecord((current) => current ? { ...current, client: payload.client } : current);
       setClients((current) => current.map((client) => client.id === payload.client.id ? { ...client, ...payload.client } : client));
     } catch (reason) {
@@ -117,8 +115,7 @@ export function Client360Page({ initialClientId }: { initialClientId?: string | 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Could not update this client");
+      const payload = await readApiResponse<{ client: ClientRow }>(response);
       setRecord((current) => current ? { ...current, client: payload.client } : current);
       setClients((current) => current.map((client) => client.id === payload.client.id ? { ...client, ...payload.client } : client));
       setEditingClient(false);
@@ -135,8 +132,7 @@ export function Client360Page({ initialClientId }: { initialClientId?: string | 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ display_name: newClientName, legal_name: newClientLegalName || null, client_type: newClientType }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Could not create client");
+      await readApiResponse<{ client: ClientRow }>(response);
       setShowCreate(false); setQuery(""); setRecord(null);
       setNewClientName(""); setNewClientLegalName(""); setNewClientType("organization");
       const listPayload = await api("/api/clients");
@@ -150,8 +146,7 @@ export function Client360Page({ initialClientId }: { initialClientId?: string | 
     setError(""); setDeletingClient(true);
     try {
       const response = await apiFetch(`/api/clients/${record.client.id}`, { method: "DELETE" });
-      const payload = response.status === 204 ? null : await response.json();
-      if (!response.ok) throw new Error(payload?.error || "Could not delete this client");
+      if (response.status !== 204) await readApiResponse(response);
       setClients((current) => current.filter((client) => client.id !== record.client.id));
       setRecord(null);
       setEditingClient(false);

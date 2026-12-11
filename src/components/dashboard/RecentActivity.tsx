@@ -17,7 +17,6 @@ const actionIcons: Record<string, React.ElementType> = {
 const resourceIcons: Record<string, React.ElementType> = {
   Case: Scale,
   Document: FileText,
-  Advisory: FileText,
   User: Users,
 };
 

@@ -154,7 +154,6 @@ export function AddUserDialog({ open, onOpenChange, onUserCreated }: AddUserDial
               <SelectContent>
                 <SelectItem value="Legal">Legal</SelectItem>
                 <SelectItem value="Litigation">Litigation</SelectItem>
-                <SelectItem value="Advisory">Advisory</SelectItem>
                 <SelectItem value="Compliance">Compliance</SelectItem>
                 <SelectItem value="Corporate Affairs">Corporate Affairs</SelectItem>
               </SelectContent>

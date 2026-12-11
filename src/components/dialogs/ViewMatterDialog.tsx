@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatPracticeArea, Matter } from '@/types/legal';
 import { Calendar, MapPin, User, FileText, Scale } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CaseThread } from '@/components/matters/CaseThread';
 
 interface ViewMatterDialogProps {
   open: boolean;
@@ -124,6 +125,7 @@ export function ViewMatterDialog({ open, onOpenChange, matterItem }: ViewMatterD
             </div>
           )}
         </div>
+        <CaseThread matterId={matterItem.id} />
       </DialogContent>
     </Dialog>
   );

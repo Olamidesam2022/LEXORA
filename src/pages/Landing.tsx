@@ -121,7 +121,6 @@ export default function Landing() {
                   <span><UsersRound /> Clients</span>
                   <span><CircleDollarSign /> Billing</span>
                   <span><BriefcaseBusiness /> Matters</span>
-                  <span><FileCheck2 /> Advisory</span>
                   <span><Files /> Document Vault</span>
                   <span><CalendarDays /> Calendar</span>
                   <span><FolderOpen /> Records</span>

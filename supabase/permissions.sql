@@ -10,7 +10,6 @@ alter table public.matter_access enable row level security;
 alter table public.matter_notes enable row level security;
 alter table public.matter_tasks enable row level security;
 alter table public.deadlines enable row level security;
-alter table public.advisory_requests enable row level security;
 alter table public.documents enable row level security;
 alter table public.audit_logs enable row level security;
 alter table public.clients enable row level security;
@@ -116,7 +115,6 @@ begin
         'document_activity_select', 'document_versions_select', 'document_versions_insert',
         'lexora_document_storage_read', 'lexora_document_storage_insert',
         'profiles_select_roles', 'profiles_update_managing_partner', 'profiles_insert_self_pending',
-        'advisory_select_roles', 'advisory_insert_roles', 'advisory_update_submitter_or_manager', 'advisory_no_hard_delete',
         'notifications_select_own', 'notifications_update_own', 'notifications_insert_system',
         'audit_logs_select_authorized', 'audit_logs_insert_self'
       ])
@@ -490,14 +488,6 @@ create policy profiles_update_managing_partner on public.profiles for update to 
 create policy profiles_insert_self_pending on public.profiles for insert to authenticated
   with check (id = auth.uid() and role = 'legal_officer' and status::text = 'pending');
 
-create policy advisory_select_roles on public.advisory_requests for select to authenticated
-  using (deleted_at is null and public.is_approved() and public.current_profile_role() in ('legal_officer', 'operations_manager', 'managing_partner'));
-create policy advisory_insert_roles on public.advisory_requests for insert to authenticated
-  with check (public.is_approved() and created_by = auth.uid());
-create policy advisory_update_submitter_or_manager on public.advisory_requests for update to authenticated
-  using (public.is_approved() and (created_by = auth.uid() or public.current_profile_role() in ('operations_manager', 'managing_partner')))
-  with check (public.is_approved() and (created_by = auth.uid() or public.current_profile_role() in ('operations_manager', 'managing_partner')));
-create policy advisory_no_hard_delete on public.advisory_requests for delete to authenticated using (false);
 
 create policy notifications_select_own on public.notifications for select to authenticated using (user_id = auth.uid());
 create policy notifications_update_own on public.notifications for update to authenticated

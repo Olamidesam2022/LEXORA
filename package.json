@@ -1,5 +1,5 @@
 {
-  "name": "lexora",
+  "name": "wigbook",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -16,7 +16,8 @@
     "android": "node scripts/capacitor-workflow.mjs run android",
     "android:open": "node scripts/capacitor-workflow.mjs open android",
     "ios": "node scripts/capacitor-workflow.mjs run ios",
-    "ios:open": "node scripts/capacitor-workflow.mjs open ios"
+    "ios:open": "node scripts/capacitor-workflow.mjs open ios",
+    "brand:assets": "node scripts/generate-brand-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -77,6 +78,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.0",
     "@eslint/js": "^9.32.0",
+    "@fontsource/manrope": "^5.3.2",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
@@ -88,7 +90,9 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
     "lovable-tagger": "^1.1.13",
+    "opentype.js": "^2.0.1",
     "postcss": "^8.5.6",
+    "sharp": "^0.35.6",
     "supabase": "^2.118.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",

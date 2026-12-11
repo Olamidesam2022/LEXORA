@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Scale,
-  FileText,
   FolderOpen,
   Users,
   UserRoundSearch,
   ReceiptText,
   ClipboardList,
+  ClipboardCheck,
   Settings,
   LogOut,
   CalendarDays,
@@ -66,9 +66,9 @@ const navItems: NavItem[] = [
     roles: ["operations_manager", "managing_partner", "legal_officer"],
   },
   {
-    id: "advisory",
-    label: "Advisory Workflow",
-    icon: FileText,
+    id: "directives",
+    label: "Directives",
+    icon: ClipboardCheck,
     roles: ["operations_manager", "managing_partner", "legal_officer"],
   },
   {
