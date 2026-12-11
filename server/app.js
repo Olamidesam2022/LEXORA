@@ -20,7 +20,7 @@ const managerRoles = new Set(["operations_manager", "managing_partner"]);
 const jsonError = (res, status, message) => res.status(status).json({ error: message });
 
 async function authenticate(req, res, next) {
-  if (!supabaseUrl || !anonKey) return jsonError(res, 500, "LEXORA API credentials are not configured");
+  if (!supabaseUrl || !anonKey) return jsonError(res, 500, "Wigbook API credentials are not configured");
   const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return jsonError(res, 401, "A Supabase access token is required");
   const userDb = createClient(supabaseUrl, anonKey, {
@@ -32,7 +32,7 @@ async function authenticate(req, res, next) {
   const { data: profile, error: profileError } = await userDb
     .from("profiles").select("id,role,status,full_name,email").eq("id", authData.user.id).maybeSingle();
   if (profileError) return jsonError(res, 500, profileError.message);
-  if (!profile || profile.status !== "approved" || !allowedRoles.has(profile.role)) return jsonError(res, 403, "An approved LEXORA profile is required");
+  if (!profile || profile.status !== "approved" || !allowedRoles.has(profile.role)) return jsonError(res, 403, "An approved Wigbook profile is required");
   req.profile = profile;
   req.db = userDb;
   req.adminDb = supabaseAdmin;
@@ -45,7 +45,7 @@ function requireRoles(...roles) {
     : jsonError(res, 403, `This action requires one of these roles: ${roles.join(", ")}`);
 }
 
-app.get("/api/health", (_req, res) => res.json({ name: "LEXORA API", status: "ok" }));
+app.get("/api/health", (_req, res) => res.json({ name: "Wigbook API", status: "ok" }));
 app.all("/api/notifications/process", async (req, res) => {
   if (req.method !== "GET" && req.method !== "POST") return jsonError(res, 405, "Method not allowed");
   const secret = process.env.CRON_SECRET || process.env.NOTIFICATION_WORKER_SECRET;
@@ -78,7 +78,7 @@ app.all("/api/notifications/process", async (req, res) => {
         if (!process.env.RESEND_API_KEY || !profile?.email) throw new Error("Email delivery is not configured for this account");
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: process.env.NOTIFICATION_FROM_EMAIL || "LEXORA <notifications@lexora.app>", to: [profile.email], subject: `LEXORA notification: ${item.event_type}`, text: `${item.event_type}\n${caseReference}\n${link}` }),
+          body: JSON.stringify({ from: process.env.NOTIFICATION_FROM_EMAIL || "Wigbook <notifications@lexora.app>", to: [profile.email], subject: `Wigbook notification: ${item.event_type}`, text: `${item.event_type}\n${caseReference}\n${link}` }),
         });
         if (!response.ok) throw new Error(`Email provider returned ${response.status}`);
       }
@@ -433,7 +433,7 @@ app.get("/api/clients/:clientId/export", requireRoles("managing_partner"), async
     return { document_id: document.id, storage_path: document.storage_path, file_base64: Buffer.from(await blob.arrayBuffer()).toString("base64") };
   }));
   bundle.document_files = documentFiles;
-  res.setHeader("Content-Disposition", `attachment; filename=lexora-client-${req.params.clientId}.json`);
+  res.setHeader("Content-Disposition", `attachment; filename=wigbook-client-${req.params.clientId}.json`);
   return res.json(bundle);
 });
 
@@ -449,7 +449,7 @@ app.patch("/api/admin/users/:userId", requireRoles("managing_partner"), async (r
 });
 
 app.use((err, _req, res, _next) => {
-  console.error("LEXORA API error", err);
+  console.error("Wigbook API error", err);
   const message = process.env.NODE_ENV === "production"
     ? "Unexpected API error"
     : (err instanceof Error ? err.message : String(err));

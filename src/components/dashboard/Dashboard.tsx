@@ -82,7 +82,7 @@ export function Dashboard({
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
   const feeTotal = summary ? Object.entries(summary.outstanding_by_currency).map(([currency, amount]) => `${currency} ${Number(amount).toLocaleString()}`).join(" · ") || "NGN 0" : "—";
   const activityLogs: AuditLog[] = summary?.recent_activity.map((item) => ({
-    id: String(item.id), userId: item.actor_id || "", userName: "LEXORA team", action: item.action,
+    id: String(item.id), userId: item.actor_id || "", userName: "Wigbook team", action: item.action,
     resource: "Document", resourceId: item.document_id, timestamp: new Date(item.occurred_at), ipAddress: "",
     details: typeof item.details === "string" ? item.details : JSON.stringify(item.details || {}),
   })) || auditLogs;
@@ -310,7 +310,7 @@ export function Dashboard({
 
 function Stat({ icon: Icon, label, value, onClick }: { icon: typeof BriefcaseBusiness; label: string; value: string; onClick?: () => void }) {
   return <button onClick={onClick} className="dashboard-stat-card min-h-32 text-left">
-    <div className="flex items-center justify-between"><span className="dashboard-stat-icon"><Icon className="h-4 w-4" /></span><span className="text-xs font-semibold text-muted-foreground">LEXORA</span></div>
+    <div className="flex items-center justify-between"><span className="dashboard-stat-icon"><Icon className="h-4 w-4" /></span><span className="text-xs font-semibold text-muted-foreground">Wigbook</span></div>
     <p className="mt-4 text-sm font-semibold text-muted-foreground">{label}</p><p className="mt-1 break-words text-2xl font-semibold tracking-tight text-foreground">{value}</p>
   </button>;
 }

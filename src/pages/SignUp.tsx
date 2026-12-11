@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowLeft, UserPlus } from "lucide-react";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { WigbookLogo } from "@/components/brand/WigbookLogo";
 
 export default function SignUp() {
   const [fullName, setFullName] = useState("");
@@ -58,9 +58,9 @@ export default function SignUp() {
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-[26.25rem] items-center">
         <div className="surface-card w-full p-5 sm:p-8">
           <div className="mb-6 text-center">
-            <BrandLogo className="justify-center" />
+            <WigbookLogo className="justify-center" />
             <h1 className="text-2xl font-extrabold text-foreground">Request Access</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Request access to LEXORA</p>
+            <p className="mt-2 text-sm text-muted-foreground">Request access to Wigbook</p>
           </div>
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
             <UserPlus className="h-5 w-5 text-primary" />

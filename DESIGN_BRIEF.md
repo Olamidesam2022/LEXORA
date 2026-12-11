@@ -1,10 +1,10 @@
-# LEXORA UI/UX Designer Handoff
+# Wigbook UI/UX Designer Handoff
 
 ## 1. Purpose
 
-This brief describes the product and interface currently present in LEXORA, and records the advisory-request behavior requested for the next design pass. Use it as the starting point for a UI/UX review and redesign; confirm any workflow changes with the product owner before treating them as implemented behavior.
+This brief describes the product and interface currently present in Wigbook, and records the advisory-request behavior requested for the next design pass. Use it as the starting point for a UI/UX review and redesign; confirm any workflow changes with the product owner before treating them as implemented behavior.
 
-LEXORA is a legal practice management workspace for Zyph Legal LP. It brings client records, matters, advisory requests, documents and approvals, deadlines, billing, and activity history into one role-based workspace. The system covers corporate and commercial work, mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial services, alternative dispute resolution, and litigation.
+Wigbook is a legal practice management workspace for Zyph Legal LP. It brings client records, matters, advisory requests, documents and approvals, deadlines, billing, and activity history into one role-based workspace. The system covers corporate and commercial work, mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial services, alternative dispute resolution, and litigation.
 
 ## 2. Users and permissions
 
@@ -25,7 +25,7 @@ New signups are provisioned as pending Legal Officers and need Managing Partner 
 ### Public and account-access screens
 
 1. **Landing page (`/`)**
-   - LEXORA brand header, section navigation (Platform, Workflow, Capabilities), theme toggle, and Sign in.
+   - Wigbook brand header, section navigation (Platform, Workflow, Capabilities), theme toggle, and Sign in.
    - Hero statement and calls to action to enter the workspace or explore capabilities.
    - Static dashboard preview showing navigation, global search, sample statistics, shortcuts, and upcoming deadlines. Sample names and metrics are illustrative, not live product data.
    - Platform capability cards, document approval steps, trust points, bottom call to action, and footer.
@@ -40,7 +40,7 @@ New signups are provisioned as pending Legal Officers and need Managing Partner 
 
 ### Authenticated workspace shell
 
-- Persistent left sidebar with LEXORA brand, role-filtered navigation, active item, desktop collapsed/expanded states, mobile slide-in drawer and backdrop, account identity/role, and Logout.
+- Persistent left sidebar with Wigbook brand, role-filtered navigation, active item, desktop collapsed/expanded states, mobile slide-in drawer and backdrop, account identity/role, and Logout.
 - Navigation sections currently include Dashboard, Clients, Billing, Matters, Advisory Workflow, Document Vault, Calendar, Progress Bar, Records, Archive, Audit Trail, User Management, and Settings. Audit Trail is restricted to Operations Managers and Managing Partners; User Management is restricted to Managing Partners.
 - Sticky header with current section title and date, global search across clients/matters/documents, notification control, theme control, account/settings access, and help/onboarding access. The sidebar Calendar item can show an overdue-deadline count.
 - Main content scrolls independently. A page loading state appears during section changes.

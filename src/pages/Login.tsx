@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { WigbookLogo } from "@/components/brand/WigbookLogo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -76,7 +76,7 @@ export default function Login() {
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-[26.25rem] items-center">
         <div className="surface-card w-full p-5 sm:p-8">
           <div className="mb-7 text-center">
-            <BrandLogo className="justify-center" />
+            <WigbookLogo className="justify-center" />
             <p className="mt-2 text-sm text-muted-foreground">
               Sign in to continue to your workspace
             </p>

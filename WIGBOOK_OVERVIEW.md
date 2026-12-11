@@ -1,10 +1,10 @@
-# LEXORA — Product Overview
+# Wigbook — Product Overview
 
 ## A short introduction
 
-LEXORA is a legal practice management workspace being developed for Zyph Legal LP. It brings client information, legal matters, documents, requests, deadlines, billing records, and team activity into one place. The aim is to help a firm keep work organized, make handoffs visible, and maintain a reliable record from matter opening through closure and retention.
+Wigbook is a legal practice management workspace being developed for Zyph Legal LP. It brings client information, legal matters, documents, requests, deadlines, billing records, and team activity into one place. The aim is to help a firm keep work organized, make handoffs visible, and maintain a reliable record from matter opening through closure and retention.
 
-LEXORA is designed for the firm's corporate and commercial practice, including mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial work, alternative dispute resolution, and litigation.
+Wigbook is designed for the firm's corporate and commercial practice, including mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial work, alternative dispute resolution, and litigation.
 
 ## What the product does today
 
@@ -35,7 +35,7 @@ The current product/design notes identify these directions for future work; they
 
 ## How to describe its current stage
 
-LEXORA already has a broad working product foundation across client and matter management, case collaboration, documents, deadlines, billing, records, and role-based administration. The next phase focuses on refining workflows and preparing the mobile apps for release. Specific rollout, integrations, and firm onboarding arrangements can be discussed with the firm.
+Wigbook already has a broad working product foundation across client and matter management, case collaboration, documents, deadlines, billing, records, and role-based administration. The next phase focuses on refining workflows and preparing the mobile apps for release. Specific rollout, integrations, and firm onboarding arrangements can be discussed with the firm.
 
 ---
 

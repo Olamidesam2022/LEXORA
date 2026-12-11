@@ -23,7 +23,7 @@ interface SettingsProps {
 }
 
 export function Settings({ currentUser }: SettingsProps) {
-  const storageKey = `lexora-settings-${currentUser.id}`;
+  const storageKey = `wigbook-settings-${currentUser.id}`;
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
   const [hearingReminders, setHearingReminders] = useState(true);

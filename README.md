@@ -1,6 +1,8 @@
- LEXORA
+# Wigbook
 
-LEXORA is a legal practice management workspace for Zyph Legal LP. It supports corporate and commercial work, mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial services, alternative dispute resolution, and litigation.
+**Wigbook — Law Office Management System**
+
+Wigbook is a legal practice management workspace for Zyph Legal LP. It supports corporate and commercial work, mergers and acquisitions, technology and intellectual property, contracts, regulatory compliance, corporate secretarial services, alternative dispute resolution, and litigation.
 
 ## What's in the app
 
@@ -34,19 +36,22 @@ Requirements: Node.js and npm.
 
 ## Set up Supabase
 
-Use a new, empty Supabase project. These migrations create the LEXORA schema; they are not an upgrade path for an existing LOMS database. Run each file in Supabase SQL Editor, in this order:
-
-1. `supabase/migrations/20260920_lexora_core_schema.sql`
-2. `supabase/migrations/20260922_document_uploader_names.sql`
-3. `supabase/migrations/20260924_lexora_foundation.sql`
-4. `supabase/migrations/20260926_lexora_workflow_security.sql`
+Use a new, empty Supabase project. The migrations create the Wigbook schema from scratch; they are not an upgrade path for a database from an earlier system. Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md), which runs the consolidated baseline and then the later migrations in order.
 
 The first person to sign up receives a pending Legal Officer profile. To activate the initial Managing Partner, follow the steps in [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 The migrations create a private `lexora-documents` Storage bucket. For backup configuration and restore instructions, see [BACKUP_SETUP.md](BACKUP_SETUP.md).
 
+## Brand assets
+
+The Wigbook logo is drawn once, as SVG geometry, in `src/components/brand/wigbook-mark.ts` and rendered in the app by `<WigbookLogo />`. After changing it, regenerate the favicons, PWA/native icons, logo SVGs and Open Graph image:
+
+```bash
+npm run brand:assets
+```
+
 ## Build
 
 ```bash
 npm run build
-```# LEXORA
+```

@@ -57,7 +57,7 @@ export function AddUserDialog({ open, onOpenChange, onUserCreated }: AddUserDial
       const inviteText = [
         `Hello ${formData.name},`,
         '',
-        'Please create your LEXORA account using this link:',
+        'Please create your Wigbook account using this link:',
         signupUrl,
         '',
         `Use this email: ${formData.email}`,

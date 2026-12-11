@@ -11,7 +11,7 @@ bundle into the native projects under `android/` and `ios/`.
 
 ## Native identity
 
-- App name: `LEXORA`
+- App name: `Wigbook`
 - App ID / bundle ID: `com.jascasekeeper.app`
 - Web directory: `dist`
 

@@ -20,7 +20,7 @@ import {
 import { User, UserRole } from "@/types/legal";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { WigbookLogo } from "@/components/brand/WigbookLogo";
 
 interface SidebarProps {
   currentUser: User;
@@ -213,7 +213,7 @@ export function Sidebar({
               className="min-w-0 rounded-lg text-left transition-opacity hover:opacity-80"
               aria-label={isOpen ? "Close sidebar" : "Toggle sidebar"}
             >
-              <BrandLogo inverse className="animate-fade-in" />
+              <WigbookLogo inverse className="animate-fade-in" />
             </button>
           )}
           {collapsed && !isOpen && (
@@ -223,7 +223,7 @@ export function Sidebar({
               className="mx-auto hidden h-10 w-10 md:flex"
               aria-label="Expand sidebar"
             >
-              <BrandLogo compact inverse />
+              <WigbookLogo variant="mark" />
             </button>
           )}
 

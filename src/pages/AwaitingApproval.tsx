@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, Clock3, Mail, ShieldCheck } from "lucide-react";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { WigbookLogo } from "@/components/brand/WigbookLogo";
 
 type AwaitingApprovalState = {
   email?: string;
@@ -30,7 +30,7 @@ export default function AwaitingApproval() {
 
       <main className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-[32rem] items-center">
         <section className="surface-card w-full p-5 sm:p-8">
-          <div className="mb-6 flex justify-center"><BrandLogo /></div>
+          <div className="mb-6 flex justify-center"><WigbookLogo /></div>
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Clock3 className="h-7 w-7" />
           </div>

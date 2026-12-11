@@ -14,4 +14,4 @@ try {
 
 const port = process.env.PORT || 3001;
 const { default: app } = await import("./app.js");
-app.listen(port, () => console.log(`LEXORA API server listening on port ${port}`));
+app.listen(port, () => console.log(`Wigbook API server listening on port ${port}`));

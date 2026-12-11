@@ -1,4 +1,4 @@
-name: LEXORA off-site backup
+name: Wigbook off-site backup
 
 on:
   schedule:

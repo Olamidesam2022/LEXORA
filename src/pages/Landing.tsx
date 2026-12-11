@@ -25,7 +25,7 @@ import {
   FolderOpen,
   Settings2,
 } from "lucide-react";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { WigbookLogo } from "@/components/brand/WigbookLogo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const capabilities = [
@@ -86,7 +86,7 @@ export default function Landing() {
     <div className="landing-page min-h-screen bg-background text-foreground">
       <header className="landing-header">
         <div className="landing-container flex h-[76px] items-center justify-between">
-          <BrandLogo to="/" />
+          <WigbookLogo to="/" />
           <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-semibold text-muted-foreground md:flex">
             <a className="landing-nav-link" href="#platform" onClick={handleSmoothScroll}>Platform</a>
             <a className="landing-nav-link" href="#workflow" onClick={handleSmoothScroll}>Workflow</a>
@@ -104,7 +104,7 @@ export default function Landing() {
           <div className="landing-hero-copy">
             <div className="landing-eyebrow"><span className="landing-eyebrow-dot" /> LEGAL WORK, IN GOOD ORDER</div>
             <h1>Clarity for every<br /><span>matter that moves</span></h1>
-            <p className="landing-lede">LEXORA brings client relationships, legal work, documents, approvals, and billing into one considered workspace for legal professionals.</p>
+            <p className="landing-lede">Wigbook brings client relationships, legal work, documents, approvals, and billing into one considered workspace for legal professionals.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" className="landing-cta">Enter your workspace <ArrowRight className="h-4 w-4" /></Link>
               <a href="#capabilities" className="landing-text-link" onClick={handleSmoothScroll}>Explore the platform <ArrowDown className="h-4 w-4" /></a>
@@ -115,7 +115,7 @@ export default function Landing() {
           <div className="landing-preview-wrap" aria-label="Static sample dashboard preview">
             <div className="landing-app-preview landing-demo-dashboard">
               <aside className="landing-demo-sidebar">
-                <BrandLogo compact />
+                <WigbookLogo variant="mark" />
                 <nav aria-label="Sample workspace navigation">
                   <span className="landing-demo-nav-active"><LayoutDashboard /> Dashboard</span>
                   <span><UsersRound /> Clients</span>
@@ -141,10 +141,10 @@ export default function Landing() {
                     <div className="landing-demo-tabs"><span className="is-active">Firm</span><span>Matters</span><span>Documents</span><span>Calendar</span><span>Users</span></div>
                   </div>
                   <div className="landing-demo-stats">
-                    <article><span className="landing-demo-stat-icon"><BriefcaseBusiness /></span><small>LEXORA</small><p>Active matters</p><strong>18</strong><em>Across 4 practice areas</em></article>
-                    <article><span className="landing-demo-stat-icon"><CircleDollarSign /></span><small>LEXORA</small><p>Outstanding fees</p><strong>₦4.8m</strong><em>12 fee notes</em></article>
-                    <article><span className="landing-demo-stat-icon"><Files /></span><small>LEXORA</small><p>Documents on file</p><strong>36</strong><em>5 awaiting review</em></article>
-                    <article><span className="landing-demo-stat-icon"><CalendarDays /></span><small>LEXORA</small><p>Upcoming deadlines</p><strong>4</strong><em>Next 7 days</em></article>
+                    <article><span className="landing-demo-stat-icon"><BriefcaseBusiness /></span><small>Wigbook</small><p>Active matters</p><strong>18</strong><em>Across 4 practice areas</em></article>
+                    <article><span className="landing-demo-stat-icon"><CircleDollarSign /></span><small>Wigbook</small><p>Outstanding fees</p><strong>₦4.8m</strong><em>12 fee notes</em></article>
+                    <article><span className="landing-demo-stat-icon"><Files /></span><small>Wigbook</small><p>Documents on file</p><strong>36</strong><em>5 awaiting review</em></article>
+                    <article><span className="landing-demo-stat-icon"><CalendarDays /></span><small>Wigbook</small><p>Upcoming deadlines</p><strong>4</strong><em>Next 7 days</em></article>
                   </div>
                   <div className="landing-demo-panels">
                     <section className="landing-demo-shortcuts">
@@ -208,7 +208,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="landing-footer"><div className="landing-container"><BrandLogo /><span>© {new Date().getFullYear()} adeadebola LEXORA Legal Workspace</span></div></footer>
+      <footer className="landing-footer"><div className="landing-container"><WigbookLogo /><span>© {new Date().getFullYear()} adeadebola · Wigbook — Law Office Management System</span></div></footer>
     </div>
   );
 }

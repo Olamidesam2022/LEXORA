@@ -1,6 +1,6 @@
-# Fresh Supabase setup for LEXORA
+# Fresh Supabase setup for Wigbook
 
-Use this process to create a new, empty Supabase project manually in the Supabase Dashboard. It does not modify or migrate data from another project, create demo records, or import LOMS tables. Do not use this setup on a project that already contains application data.
+Use this process to create a new, empty Supabase project manually in the Supabase Dashboard. It does not modify or migrate data from another project, create demo records, or import tables from an earlier system. Do not use this setup on a project that already contains application data.
 
 ## 1. Create the project
 
@@ -32,7 +32,7 @@ Run `npm run dev` and `npm run dev:api` in separate terminals. Open `http://loca
 
 ## 6. Create the first Managing Partner
 
-Sign up through LEXORA. New profiles are created as pending Legal Officers. After confirming the email, use the SQL Editor to promote only the first account:
+Sign up through Wigbook. New profiles are created as pending Legal Officers. After confirming the email, use the SQL Editor to promote only the first account:
 
 ```sql
 update public.profiles
