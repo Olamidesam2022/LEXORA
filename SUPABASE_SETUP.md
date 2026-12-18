@@ -46,4 +46,40 @@ The baseline creates the private `lexora-documents` Storage bucket. Configure Gi
 
 Apply migrations in timestamp order. The case collaboration migration first copies the advisory table into the RLS protected `advisory_requests_legacy_backup`, then moves requests with a unique matching case title into read-only case comments. Requests without an unambiguous matching case remain preserved in the backup table for manual reconciliation. The final migration drops the advisory table.
 
-Set these deployment environment variables for the notification worker: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, and `APP_URL`. Vercel calls the notification queue worker every five minutes. Emails contain only the event name, generated case reference, and case link.
+Set these deployment environment variables for the notification worker: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, and `APP_URL`. Nothing calls the notification queue worker by default, so set up the five-minute schedule below; without it, no notifications are delivered. Emails contain only the event name, generated case reference, and case link.
+
+## Five-minute notification schedule
+
+The worker delivers both in-app and email notifications, up to 50 per run. There is no Vercel cron, so Supabase must call the worker.
+
+1. In Supabase, open **Database > Extensions** and enable `pg_cron` and `pg_net`.
+2. In **SQL Editor**, replace both placeholder values and run this once. `YOUR_CRON_SECRET` must match `CRON_SECRET` in Vercel. Do not commit the real values.
+
+```sql
+select vault.create_secret('https://YOUR-APP-DOMAIN/api/notifications/process', 'notification_worker_url');
+select vault.create_secret('YOUR_CRON_SECRET', 'notification_worker_secret');
+
+select cron.schedule(
+  'process-notifications',
+  '*/5 * * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'notification_worker_url'),
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'notification_worker_secret')
+    ),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+  $$
+);
+```
+
+3. After five minutes, check the response. `status_code` should be 200; 401 means the two secrets do not match.
+
+```sql
+select status_code, content, error_msg, created from net._http_response order by created desc limit 5;
+```
+
+To stop the schedule, run `select cron.unschedule('process-notifications');`.

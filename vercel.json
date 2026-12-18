@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "/api/keep-alive",
+      "dest": "/api/keep-alive"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/api/index.js"
     },
@@ -8,11 +12,11 @@
       "handle": "filesystem"
     },
     {
-      "src": "/(.*)",
+      "src": "/((?!api/).*)",
       "dest": "/index.html"
     }
   ],
   "crons": [
-    { "path": "/api/notifications/process", "schedule": "*/5 * * * *" }
+    { "path": "/api/keep-alive", "schedule": "0 6 * * *" }
   ]
 }
